@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>ZERO//Trust — E2EE Messenger</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="particles" id="particles" aria-hidden="true"></div>
+
+  <!-- Global Insecure Context Warning -->
+  <div id="secure-warning" class="floating-warning hidden">
+    <div class="alert alert-error">
+      <strong>HTTPS Required:</strong> Mobile browsers block Web Crypto, mic, and camera on plain HTTP LAN URLs. Open the <code>https://</code> address from the Phone Link menu.
+    </div>
+  </div>
+
+  <!-- ==================== WELCOME (SIGNED OUT) ==================== -->
+  <section id="view-landing" class="welcome-container hidden">
+    <div class="title-container">
+      <p class="welcome-text">Welcome to the Zero-Knowledge Relay</p>
+      <h1 class="brand-title"><span class="brand-dark" data-text="ZERO">ZERO</span><span class="brand-accent" data-text="Trust">Trust</span></h1>
+      <p class="subtitle">End-to-End Encryption &bull; Strict 2-Peer Sessions</p>
+    </div>
+    <div class="button-row">
+      <button class="auth-btn primary" data-ripple id="btn-land-login">Login</button>
+      <button class="auth-btn secondary" data-ripple id="btn-land-signup">Sign Up</button>
+      <button class="auth-btn secondary" data-ripple id="btn-land-glitch">Glitch FX</button>
+    </div>
+    <div class="social-container">
+      <a href="#github" class="social-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="#linkedin" class="social-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        <span>LinkedIn</span>
+      </a>
+      <a href="#x" class="social-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+        <span>X / Network</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== 0. AUTHENTICATION GATE ==================== -->
+  <section id="view-auth" class="auth-page hidden">
+    <div class="panel-card">
+      <div class="card-brand">
+        <div class="card-logo"><span class="dark">ZERO</span><span class="accent">Trust</span></div>
+        <h2 class="card-title" id="auth-heading">Sign In</h2>
+        <p class="card-subtitle">Authentication Required</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="auth-tab-login" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="auth-tab" id="auth-tab-register" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <div id="auth-alert" class="alert alert-error hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" autocomplete="on">
+        <div class="form-group">
+          <label class="form-label" for="login-identifier">Email or Username</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input class="form-input" id="login-identifier" type="text" required placeholder="alice or alice@example.com" autocomplete="username" autocapitalize="off" autocorrect="off" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input class="form-input has-toggle" id="login-password" type="password" required placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btn-login-submit"><span>Sign In</span></button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="hidden" autocomplete="on">
+        <div class="form-group">
+          <label class="form-label" for="reg-fullname">Full Name</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </span>
+            <input class="form-input" id="reg-fullname" type="text" required minlength="2" maxlength="80" placeholder="Alice Martin" autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-username">Unique Username</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+            </span>
+            <input class="form-input mono-input" id="reg-username" type="text" required minlength="3" maxlength="24" placeholder="alice" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Unique Email</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <input class="form-input" id="reg-email" type="email" required maxlength="120" placeholder="alice@example.com" autocomplete="email" autocapitalize="off" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password (min 8 chars)</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input class="form-input has-toggle" id="reg-password" type="password" required minlength="8" maxlength="128" placeholder="Create strong password" autocomplete="new-password" />
+            <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="pw-strength" id="pw-strength-bars" aria-hidden="true">
+            <div class="pw-bar"></div>
+            <div class="pw-bar"></div>
+            <div class="pw-bar"></div>
+            <div class="pw-bar"></div>
+          </div>
+          <div class="pw-label" id="pw-strength-label">Enter 8+ characters</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Confirm Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            </span>
+            <input class="form-input has-toggle" id="reg-confirm" type="password" required minlength="8" maxlength="128" placeholder="Repeat password" autocomplete="new-password" />
+            <button type="button" class="toggle-pw" data-target="reg-confirm" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btn-register-submit"><span>Create Account</span></button>
+      </form>
+
+      <div class="form-section-label">Password Protection</div>
+      <div class="crypto-meta-row center-meta">
+        <span>Hash: <strong>PBKDF2-SHA256</strong></span>
+        <span>Salt: <strong>128-bit Random</strong></span>
+      </div>
+      <div class="auth-footer"><button type="button" class="text-link-btn" id="btn-auth-back">&larr; Back to Welcome</button></div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. WELCOME HUB (AUTHENTICATED) ==================== -->
+  <section id="view-welcome" class="welcome-container hidden">
+    <div class="user-bar">
+      <div class="user-pill">
+        <span class="status-dot"></span>
+        <strong id="welcome-user-name">User</strong>
+        <span class="mono muted" id="welcome-user-handle">@user</span>
+      </div>
+      <div class="user-bar-actions">
+        <button type="button" class="net-btn" id="btn-phone-link">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Phone Link</span>
+        </button>
+        <button type="button" class="logout-btn" id="btn-logout">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="title-container">
+      <p class="welcome-text">Zero-Knowledge Relay</p>
+      <h1 class="brand-title" id="brand-title">
+        <span class="brand-dark" data-text="ZERO">ZERO</span><span class="brand-accent" data-text="Trust">Trust</span>
+      </h1>
+      <p class="subtitle">RSA-2048 &bull; AES-128-GCM &bull; Strict 2-Peer Sessions</p>
+    </div>
+
+    <div class="button-row">
+      <button class="auth-btn primary hidden" id="btn-return-chat">Return to Chat</button>
+      <button class="auth-btn primary" data-ripple id="btn-go-create">Create Session</button>
+      <button class="auth-btn secondary" data-ripple id="btn-go-join">Join Session</button>
+      <button class="auth-btn secondary" data-ripple id="btn-go-archive">Open Archive</button>
+    </div>
+
+    <div class="social-container">
+      <a href="#github" class="social-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="#linkedin" class="social-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        <span>LinkedIn</span>
+      </a>
+      <a href="#x" class="social-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+        <span>X / Network</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== 2. SETUP VIEW (CREATE / JOIN) ==================== -->
+  <section id="view-setup" class="auth-page hidden">
+    <div class="panel-card">
+      <div class="card-brand">
+        <div class="card-logo"><span class="dark">ZERO</span><span class="accent">Trust</span></div>
+        <h2 class="card-title" id="setup-title">Create Session</h2>
+        <p class="card-subtitle" id="setup-subtitle">Isolated 2-Participant Room</p>
+      </div>
+
+      <div id="setup-alert" class="alert alert-error hidden"></div>
+
+      <form id="setup-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="input-user-id">Verified Account Identity</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <input class="form-input mono-input" id="input-user-id" type="text" readonly />
+          </div>
+        </div>
+
+        <div class="form-group hidden" id="group-session-id">
+          <label class="form-label" for="input-session-id">Session ID to Join</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            <input class="form-input mono-input" id="input-session-id" type="text" maxlength="16" placeholder="e.g., cc6062a6" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="form-section-label">Cryptography</div>
+        <div class="crypto-meta-row">
+          <span>Keypair: <strong>RSA-2048 OAEP + PSS</strong></span>
+          <span>Cipher: <strong>AES-128-GCM + AAD</strong></span>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btn-setup-submit">
+          <span id="setup-submit-label">Generate Keys &amp; Start</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <button class="text-link-btn" id="btn-setup-back">&larr; Back to Hub</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. WAITING ROOM VIEW ==================== -->
+  <section id="view-waiting" class="status-page hidden">
+    <div class="status-card">
+      <div class="status-icon pending">
+        <div class="pulse-ring"></div>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2 class="status-title">Session Created</h2>
+      <p class="status-text">Share this Session ID with the second authenticated device. The room locks automatically at <strong>2/2 participants</strong>.</p>
+
+      <div class="session-id-box">
+        <span class="session-id-label">Session ID</span>
+        <div class="session-id-value" id="waiting-session-id">--------</div>
+      </div>
+
+      <div class="inline-actions">
+        <button class="submit-btn-inline" id="btn-copy-sid"><span>Copy ID</span></button>
+        <button class="submit-btn-inline" id="btn-share-sid"><span>Share</span></button>
+      </div>
+      <p class="waiting-hint" id="waiting-status-text">Waiting for peer to join...</p>
+
+      <div class="auth-footer">
+        <button class="text-link-btn danger-link" id="btn-cancel-waiting">Cancel Session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. E2EE VERIFICATION GATE ==================== -->
+  <section id="view-verify" class="status-page hidden">
+    <div class="status-card verify-card">
+      <div class="status-icon success">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <h2 class="status-title">Verify E2EE Channel</h2>
+      <p class="status-text">
+        Session <strong class="mono" id="verify-sid"></strong> is locked between
+        <strong id="verify-my-id"></strong> &amp; <strong id="verify-peer-id"></strong>.
+      </p>
+
+      <div class="verify-checks">
+        <div class="check-line"><span>Key Exchange</span><strong>RSA-2048 OAEP + PSS &#10003;</strong></div>
+        <div class="check-line"><span>Session Cipher</span><strong>AES-128-GCM + AAD &#10003;</strong></div>
+      </div>
+
+      <div class="fingerprint-box">
+        <span class="session-id-label">Safety Fingerprint</span>
+        <div class="fingerprint-value" id="verify-fingerprint">----</div>
+      </div>
+
+      <p class="status-text small">Compare this code on both screens to guarantee no Man-in-the-Middle altered your public keys.</p>
+
+      <div id="verify-waiting" class="alert alert-info hidden">
+        Fingerprint confirmed on your device. Waiting for peer confirmation...
+      </div>
+
+      <div class="form-row form-row-2" id="verify-actions">
+        <button class="submit-btn btn-danger-outline" id="btn-verify-reject"><span>Reject</span></button>
+        <button class="submit-btn" id="btn-verify-confirm"><span>Matches Peer</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. REAL-TIME E2EE CHAT VIEW ==================== -->
+  <section id="view-chat" class="chat-shell hidden">
+    <header class="chat-header">
+      <div class="chat-peer-block">
+        <button class="icon-btn" id="btn-chat-back" title="Back to menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <div class="peer-avatar" id="chat-peer-avatar">?</div>
+        <div class="chat-peer-meta">
+          <div class="chat-peer-name">
+            <span class="status-dot"></span>
+            <span id="chat-peer-name">Peer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-header-actions">
+        <button class="icon-btn call-start" id="btn-call-start" title="Start Encrypted Voice Call" aria-label="Start voice call">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+        <button class="icon-btn call-start" id="btn-video-start" title="Start video call" aria-label="Start video call"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
+        <button class="icon-btn" id="btn-toggle-telemetry" title="Encryption terminal" aria-label="Encryption terminal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-chat-menu" title="Session info" aria-label="Session info and actions" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+      </div>
+      <div class="chat-menu hidden" id="chat-menu">
+          <div class="chat-session-meta">
+            SID <span id="chat-sid"></span> &bull; <span class="badge-e2ee">E2EE VERIFIED</span>
+            <span class="badge-e2ee badge-transport">HTTPS RELAY</span>
+            <span class="badge-e2ee badge-suite" id="chat-suite-badge">AES-128-GCM &bull; RSA-2048</span>
+          </div>
+        <button class="icon-btn sim-attack" id="btn-sim-attack" title="Simulate Tamper Attack" aria-label="Simulate tamper attack">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-show-info" title="Safety Fingerprint" aria-label="Session info">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-open-save" title="Save Encrypted Archive" aria-label="Save encrypted archive">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        </button>
+        <button class="icon-btn danger" id="btn-chat-quit" title="Leave Session" aria-label="Leave session">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="crypto-telemetry" class="telemetry-bar hidden">
+      <span><strong id="tele-dir">READY</strong></span>
+      <span>AAD: <code id="tele-aad">—</code></span>
+      <span>IV: <code id="tele-iv">—</code></span>
+      <span>TAG: <code id="tele-tag">—</code></span>
+    </div>
+
+    <div class="wire-term hidden" id="wire-term" role="log" aria-label="Encryption terminal"></div>
+
+    <main class="chat-messages" id="chat-messages"></main>
+
+    <div class="drop-zone hidden" id="drop-zone">Drop to encrypt and send</div>
+
+    <footer class="chat-composer-wrap">
+      <div class="chat-composer" id="composer-normal">
+        <input type="file" id="file-image" accept="image/*" hidden />
+        <input type="file" id="file-audio" accept="audio/*" hidden />
+        <input type="file" id="file-any" multiple hidden />
+        <button class="composer-btn" id="btn-pick-file" title="Send encrypted file (max 100 MB)" aria-label="Send file">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+        </button>
+
+        <button class="composer-btn" id="btn-pick-image" title="Send Encrypted Image" aria-label="Send image">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </button>
+        <button class="composer-btn" id="btn-pick-audio" title="Attach Audio File" aria-label="Attach audio">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+
+        <textarea id="input-message" class="composer-input" rows="1" placeholder="Message" enterkeyhint="send"></textarea>
+
+        <button class="composer-btn mic-btn" id="btn-record-voice" title="Record Voice Note" aria-label="Record voice note">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        </button>
+        <button class="composer-send-btn" id="btn-send-text" title="Send Encrypted Message" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+
+      <div class="chat-composer recording-bar hidden" id="composer-recording">
+        <button class="composer-btn danger" id="btn-rec-cancel" title="Cancel Recording" aria-label="Cancel recording">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="rec-indicator">
+          <span class="rec-dot"></span>
+          <span class="rec-timer" id="rec-timer">0:00 / 1:00</span>
+          <div class="rec-bars" id="rec-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <button class="composer-send-btn rec-send" id="btn-rec-send" title="Encrypt & Send Voice Note" aria-label="Send voice note">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== 6. ARCHIVE DECRYPTOR VIEW ==================== -->
+  <section id="view-archive" class="archive-page hidden">
+    <div class="panel-card wide">
+      <div class="archive-header">
+        <div>
+          <div class="card-logo"><span class="dark">ZERO</span><span class="accent">Trust</span></div>
+          <p class="card-subtitle">Client-Side .ENC Archive Decryptor</p>
+        </div>
+        <button class="text-link-btn" id="btn-archive-back">&larr; Hub</button>
+      </div>
+
+      <div id="archive-alert" class="alert alert-error hidden"></div>
+
+      <form id="archive-form" autocomplete="off">
+        <div class="form-row form-row-submit form-row-submit-2">
+          <div class="form-group">
+            <label class="form-label" for="archive-file-input">Encrypted .ENC File</label>
+            <input class="form-input file-input" id="archive-file-input" type="file" accept=".enc,application/octet-stream" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="archive-pass-input">Local Passphrase</label>
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input class="form-input" id="archive-pass-input" type="password" placeholder="Archive passphrase" required autocapitalize="off" />
+            </div>
+          </div>
+          <div class="form-group">
+            <button type="submit" class="submit-btn-inline"><span>Decrypt</span></button>
+          </div>
+        </div>
+      </form>
+
+      <div id="archive-result" class="hidden">
+        <div class="divider">Decrypted Session Record</div>
+        <div class="archive-meta-grid" id="archive-meta"></div>
+        <div class="archive-messages" id="archive-messages"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modal-network" class="modal-backdrop hidden">
+    <div class="panel-card modal-card">
+      <div class="card-brand">
+        <h3 class="card-title">Phone Link &amp; Status</h3>
+        <p class="card-subtitle" id="net-status-text">Checking relay...</p>
+      </div>
+      <div id="net-alert" class="alert alert-error hidden"></div>
+
+      <div class="net-url-box">
+        <span class="session-id-label">Open on Phones (Same Wi-Fi)</span>
+        <div class="net-primary-url" id="net-primary-url">—</div>
+      </div>
+
+      <div class="inline-actions">
+        <button type="button" class="submit-btn-inline" id="btn-copy-lan-url"><span>Copy URL</span></button>
+        <button type="button" class="submit-btn-inline" id="btn-share-lan-url"><span>Share</span></button>
+      </div>
+
+      <div class="net-stats-grid">
+        <div class="meta-tile">
+          <div class="k">Connected Devices</div>
+          <div class="v" id="net-stats-connections">—</div>
+        </div>
+        <div class="meta-tile">
+          <div class="k">Active Rooms</div>
+          <div class="v" id="net-stats-sessions">—</div>
+        </div>
+      </div>
+
+      <div class="form-section-label">All LAN Interfaces</div>
+      <div class="net-iface-list" id="net-all-list"></div>
+
+      <p class="modal-note net-note">First time opening on a phone: tap <strong>Advanced &rarr; Proceed</strong> (Chrome) or <strong>Show Details &rarr; visit this website</strong> (Safari). Plain <code>http://</code> redirects automatically to <code>https://</code>.</p>
+
+      <div class="form-row form-row-2">
+        <button type="button" class="submit-btn btn-muted" id="btn-net-refresh"><span>Refresh</span></button>
+        <button type="button" class="submit-btn" id="btn-net-close"><span>Close</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-save" class="modal-backdrop hidden">
+    <div class="panel-card modal-card">
+      <div class="card-brand">
+        <h3 class="card-title">Save Encrypted Archive</h3>
+        <p class="card-subtitle">PBKDF2-SHA256 (200k) + AES-128-GCM</p>
+      </div>
+      <div id="save-alert" class="alert alert-error hidden"></div>
+      <form id="save-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="save-pass">Passphrase (min 4 chars)</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input class="form-input" id="save-pass" type="password" minlength="4" required placeholder="Create passphrase" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="save-pass-confirm">Confirm Passphrase</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            </span>
+            <input class="form-input" id="save-pass-confirm" type="password" minlength="4" required placeholder="Repeat passphrase" />
+          </div>
+        </div>
+        <p class="modal-note">Saves <code id="save-filename">session.enc</code> locally on your device. Compatible with your Python archive format.</p>
+        <div class="form-row form-row-2">
+          <button type="button" class="submit-btn btn-muted" id="btn-save-cancel"><span>Cancel</span></button>
+          <button type="submit" class="submit-btn" id="btn-save-confirm"><span>Encrypt &amp; Download</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-info" class="modal-backdrop hidden">
+    <div class="panel-card modal-card">
+      <div class="card-brand">
+        <h3 class="card-title">Session Security</h3>
+        <p class="card-subtitle">Active End-to-End Parameters</p>
+      </div>
+      <div class="verify-checks" id="info-details"></div>
+      <div class="fingerprint-box">
+        <span class="session-id-label">Safety Fingerprint</span>
+        <div class="fingerprint-value" id="info-fingerprint">—</div>
+      </div>
+      <button class="submit-btn" id="btn-info-close"><span>Close</span></button>
+    </div>
+  </div>
+
+  <div id="modal-lightbox" class="modal-backdrop lightbox hidden">
+    <button class="lightbox-close" id="btn-lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" src="" alt="Decrypted image preview" />
+    <div class="lightbox-bar">
+      <span id="lightbox-caption"></span>
+      <a id="lightbox-download" class="submit-btn-inline" download="image.jpg"><span>Download</span></a>
+    </div>
+  </div>
+
+  <!-- ==================== VOICE CALL OVERLAY ==================== -->
+  <audio id="call-remote-audio" autoplay playsinline hidden></audio>
+  <div id="call-overlay" class="call-overlay hidden" role="dialog" aria-modal="true" aria-label="Voice call">
+    <div class="call-card">
+      <button type="button" class="call-min" id="btn-call-min" title="Back to chat" aria-label="Back to chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <video id="call-remote-video" autoplay playsinline muted></video>
+      <video id="call-local-video" autoplay playsinline muted></video>
+      <div class="call-avatar-wrap"><div class="call-avatar" id="call-avatar">?</div></div>
+      <div class="call-peer" id="call-peer-name">@peer</div>
+      <div class="call-status" id="call-status" aria-live="polite">Calling…</div>
+      <div class="badge-e2ee call-badge">E2EE CALL &bull; DTLS-SRTP</div>
+      <div class="call-actions">
+        <button type="button" class="call-btn hidden" id="btn-call-mute" title="Mute microphone" aria-label="Mute microphone">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line class="mic-slash" x1="2" y1="2" x2="22" y2="22"/></svg>
+        </button>
+        <button type="button" class="call-btn video-only" id="btn-call-camera" title="Camera on or off" aria-label="Camera on or off"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4z"/><rect x="2" y="6" width="14" height="12" rx="2"/><path class="mic-slash" d="M2 2l20 20"/></svg></button>
+        <button type="button" class="call-btn video-only" id="btn-call-flip" title="Switch camera" aria-label="Switch camera"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg></button>
+        <button type="button" class="call-btn call-btn-end" id="btn-call-hangup" title="End call" aria-label="End call">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+        <button type="button" class="call-btn call-btn-accept hidden" id="btn-call-accept" title="Answer call" aria-label="Answer call">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SECURITY ALERT TOAST ==================== -->
+  <div id="security-toast" class="security-toast hidden" role="alert" aria-live="assertive">
+    <div class="security-toast-icon">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <div class="security-toast-text"><strong id="security-toast-title"></strong><span id="security-toast-body"></span></div>
+  </div>
+
+  <script src="/pyshim.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
